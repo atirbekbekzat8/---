@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 style="margin-bottom:16px;">❤️ {{ t('wishlist_title') }}</h1>
+
+{% if wishlist_drinks %}
+  <div class="grid-3">
+    {% for d in wishlist_drinks %}
+      <div class="card">
+        <h3><a href="/drinks/{{ d.id }}">{{ d.image_icon }} {{ d.name_ru if lang == 'ru' and d.name_ru else d.name_kk }}</a></h3>
+        <p style="color:var(--text-muted);margin:8px 0;">{{ d.description_ru if lang == 'ru' and d.description_ru else d.description_kk }}</p>
+        <div class="meta-tags">
+          <span class="tag">{{ d.volume_ml }} {{ t('ml_unit') }}</span>
+          <span class="tag">×{{ d.hydration_factor }}</span>
+        </div>
+        <form action="/cart/add/{{ d.id }}" method="post">
+          <button type="submit" class="btn btn-primary btn-sm">{{ t('add_to_cart') }}</button>
+        </form>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card"><p style="color:var(--text-muted);">{{ t('wishlist_empty') }}</p></div>
+{% endif %}
+{% endblock %}

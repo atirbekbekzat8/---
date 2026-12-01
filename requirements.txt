@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+pydantic
+email-validator
+jinja2
+python-multipart
+itsdangerous
+PyJWT
+werkzeug

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 style="margin-bottom:16px;">🛒 {{ t('cart_title') }}</h1>
+
+{% if cart_summary and cart_summary.items %}
+  <div class="card" style="overflow-x:auto;margin-bottom:20px;">
+    <table>
+      <thead>
+        <tr>
+          <th>{{ t('col_name') }}</th>
+          <th>{{ t('col_volume') }}</th>
+          <th>{{ t('col_factor') }}</th>
+          <th>{{ t('col_action') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for it in cart_summary.items %}
+          <tr>
+            <td>{{ it.drink_name_ru if lang == 'ru' and it.drink_name_ru else it.drink_name_kk }}</td>
+            <td>{{ it.volume_ml }} {{ t('ml_unit') }} × {{ it.quantity }} = <strong>{{ it.subtotal_ml }} {{ t('ml_unit') }}</strong></td>
+            <td>×{{ it.hydration_factor }}</td>
+            <td style="display:flex;gap:6px;flex-wrap:wrap;">
+              <form action="/cart/update/{{ it.id }}" method="post" style="display:flex;gap:4px;">
+                <input type="number" name="quantity" value="{{ it.quantity }}" min="0" max="50" style="width:64px;" />
+                <button type="submit" class="btn btn-outline btn-sm">{{ t('update_btn') }}</button>
+              </form>
+              <form action="/cart/delete/{{ it.id }}" method="post">
+                <button type="submit" class="btn btn-danger btn-sm">{{ t('remove_btn') }}</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <p><strong>{{ t('total_volume') }}:</strong> {{ cart_summary.total_volume_ml }} {{ t('ml_unit') }}</p>
+    <p><strong>{{ t('effective_hydration') }}:</strong> {{ cart_summary.total_effective_ml }} {{ t('ml_unit') }}</p>
+    <p style="margin-bottom:14px;"><strong>{{ t('total_calories') }}:</strong> {{ cart_summary.total_calories }} {{ t('kcal_unit') }}</p>
+    <form action="/orders/checkout" method="post" style="display:flex;gap:10px;flex-wrap:wrap;">
+      <input type="text" name="note" placeholder="{{ t('note_placeholder') }}" style="flex:1;min-width:220px;" />
+      <button type="submit" class="btn btn-accent">{{ t('confirm_order') }}</button>
+    </form>
+  </div>
+{% else %}
+  <div class="card">
+    <p style="margin-bottom:12px;">{{ t('cart_empty') }}</p>
+    <a href="/catalog" class="btn btn-primary">{{ t('go_catalog') }}</a>
+  </div>
+{% endif %}
+{% endblock %}

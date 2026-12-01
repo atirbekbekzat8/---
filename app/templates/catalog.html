@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 style="margin-bottom:16px;">🥤 {{ t('nav_catalog') }} ({{ total }})</h1>
+
+<form method="get" action="/catalog" class="card" style="margin-bottom:22px;">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end;">
+    <div>
+      <label>{{ t('search_label') }}</label>
+      <input type="text" name="q" value="{{ q }}" placeholder="{{ t('search_placeholder') }}" />
+    </div>
+    <div>
+      <label>{{ t('category_label') }}</label>
+      <select name="category_id">
+        <option value="">{{ t('all_categories') }}</option>
+        {% for c in categories %}
+          <option value="{{ c.id }}" {% if selected_category == c.id %}selected{% endif %}>
+            {{ c.name_ru if lang == 'ru' and c.name_ru else c.name_kk }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label>{{ t('max_volume_label') }}</label>
+      <input type="number" name="max_volume" value="{{ max_volume }}" placeholder="1000" />
+    </div>
+    <div>
+      <label>{{ t('max_price_label') }}</label>
+      <input type="number" step="any" name="max_price" value="{{ max_price }}" placeholder="500" />
+    </div>
+    <div>
+      <label>{{ t('sort_label') }}</label>
+      <select name="sort_by">
+        <option value="id" {% if sort_by == 'id' %}selected{% endif %}>{{ t('sort_default') }}</option>
+        <option value="id_desc" {% if sort_by == 'id_desc' %}selected{% endif %}>{{ t('sort_new') }}</option>
+        <option value="volume_ml" {% if sort_by == 'volume_ml' %}selected{% endif %}>{{ t('sort_volume') }}</option>
+        <option value="price_kzt" {% if sort_by == 'price_kzt' %}selected{% endif %}>{{ t('sort_price') }}</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button type="submit" class="btn btn-primary" style="flex:1;">{{ t('filter_btn') }}</button>
+      <a href="/catalog" class="btn btn-outline">{{ t('clear_btn') }}</a>
+    </div>
+  </div>
+</form>
+
+{% if drinks and drinks|length > 0 %}
+  <div class="grid-3">
+    {% for d in drinks %}
+      <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+            <div style="display:flex;gap:12px;align-items:center;">
+              <div class="drink-icon">{{ d.image_icon }}</div>
+              <div>
+                <h3><a href="/drinks/{{ d.id }}">{{ d.name_ru if lang == 'ru' and d.name_ru else d.name_kk }}</a></h3>
+                <small style="color:var(--text-muted);">{{ (d.category.name_ru if lang == 'ru' and d.category.name_ru else d.category.name_kk) if d.category else '' }}</small>
+              </div>
+            </div>
+            {% if current_user %}
+              <form action="/wishlist/toggle/{{ d.id }}" method="post">
+                <button type="submit" class="btn btn-outline btn-sm" title="{{ t('nav_wishlist') }}">
+                  {{ '❤️' if d.id in wishlist_ids else '🤍' }}
+                </button>
+              </form>
+            {% endif %}
+          </div>
+
+          <p style="margin-top:10px;font-size:0.9rem;color:var(--text-muted);">
+            {{ d.description_ru if lang == 'ru' and d.description_ru else d.description_kk }}
+          </p>
+
+          <div class="meta-tags">
+            <span class="tag">💧 {{ d.volume_ml }} {{ t('ml_unit') }}</span>
+            <span class="tag">⚡ ×{{ d.hydration_factor }}</span>
+            <span class="tag">🔥 {{ d.calories_kcal }} {{ t('kcal_unit') }}</span>
+            <span class="tag">💰 {{ d.price_kzt|int }} {{ t('kzt_unit') }}</span>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <form action="/cart/add/{{ d.id }}" method="post" style="flex:1;display:flex;gap:6px;">
+            <input type="number" name="quantity" value="1" min="1" max="20" style="width:68px;" />
+            <button type="submit" class="btn btn-primary btn-sm" style="flex:1;">{{ t('add_to_cart') }}</button>
+          </form>
+          <a href="/drinks/{{ d.id }}" class="btn btn-outline btn-sm">{{ t('details_btn') }}</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card">
+    <p style="color:var(--text-muted);">{{ t('no_drinks_found') }}</p>
+  </div>
+{% endif %}
+{% endblock %}

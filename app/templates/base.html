@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ t('brand') }} — {{ t('tagline') }}</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="/" class="brand">💧 {{ t('brand') }}</a>
+
+      <nav class="nav-links">
+        <a href="/">{{ t('nav_home') }}</a>
+        <a href="/catalog">{{ t('nav_catalog') }}</a>
+        {% if current_user %}
+          <a href="/cart">
+            {{ t('nav_cart') }}
+            {% if cart_summary and cart_summary.total_items > 0 %}
+              <span class="badge">{{ cart_summary.total_items }}</span>
+            {% endif %}
+          </a>
+          <a href="/orders">{{ t('nav_orders') }}</a>
+          <a href="/wishlist">{{ t('nav_wishlist') }}</a>
+          <a href="/profile">{{ t('nav_profile') }}</a>
+          {% if current_user.role == 'admin' %}
+            <a href="/admin">{{ t('nav_admin') }}</a>
+          {% endif %}
+        {% endif %}
+        <a href="/docs" target="_blank">{{ t('nav_docs') }}</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="?lang=kk" class="btn {{ 'btn-primary' if lang == 'kk' else 'btn-outline' }} btn-sm">ҚАЗ</a>
+        <a href="?lang=ru" class="btn {{ 'btn-primary' if lang == 'ru' else 'btn-outline' }} btn-sm">РУС</a>
+        <button type="button" id="themeBtn" class="btn btn-outline btn-sm" title="Theme">🌓</button>
+
+        {% if current_user %}
+          <a href="/profile" style="font-size:0.88rem;font-weight:600;color:var(--text);">👤 {{ current_user.full_name }}</a>
+          <a href="/logout" class="btn btn-danger btn-sm">{{ t('nav_logout') }}</a>
+        {% else %}
+          <a href="/login" class="btn btn-outline btn-sm">{{ t('nav_login') }}</a>
+          <a href="/register" class="btn btn-primary btn-sm">{{ t('nav_register') }}</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    <div class="container">
+      HydroTrack © 2026 — Ш. Уәлиханов атындағы Көкшетау университеті | № 41 нұсқа
+    </div>
+  </footer>
+
+  <script>
+    const savedTheme = localStorage.getItem("hydro_theme") || "light";
+    document.documentElement.setAttribute("data-theme", savedTheme);
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("hydro_theme", next);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card" style="margin-bottom:24px;">
+  <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap;">
+    <div class="drink-icon" style="width:80px;height:80px;font-size:3.2rem;">{{ drink.image_icon }}</div>
+    <div style="flex:1;">
+      <h1>{{ drink.name_kk if lang == 'kk' else drink.name_ru }}</h1>
+      <p style="color:var(--text-muted);">{{ drink.category.name_kk if lang == 'kk' else drink.category.name_ru }} • ⭐ {{ avg_rating }} / 5.0</p>
+      <p style="margin:12px 0;">{{ drink.description_kk if lang == 'kk' else drink.description_ru }}</p>
+      <div class="meta-tags">
+        <span class="tag">Көлемі: {{ drink.volume_ml }} мл</span>
+        <span class="tag">Гидратация коэффициенті: ×{{ drink.hydration_factor }}</span>
+        <span class="tag">Калория: {{ drink.calories_kcal }} ккал</span>
+        <span class="tag">Құны: {{ drink.price_kzt|int }} ₸</span>
+      </div>
+      <form action="/cart/add/{{ drink.id }}" method="post" style="display:flex;gap:10px;max-width:320px;margin-top:12px;">
+        <input type="number" name="quantity" value="1" min="1" max="20" style="width:80px;" />
+        <button type="submit" class="btn btn-primary">+ {{ t('add_to_cart') }}</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2 style="margin-bottom:14px;">💬 {{ t('reviews_title') }} ({{ reviews|length }})</h2>
+  {% if current_user %}
+    <form action="/drinks/{{ drink.id }}/review" method="post" style="margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border);">
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Баға (1–5)</label>
+          <select name="rating">
+            <option value="5">⭐⭐⭐⭐⭐ (5 - Өте жақсы)</option>
+            <option value="4">⭐⭐⭐⭐ (4 - Жақсы)</option>
+            <option value="3">⭐⭐⭐ (3 - Орташа)</option>
+            <option value="2">⭐⭐ (2)</option>
+            <option value="1">⭐ (1)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Пікір мәтіні</label>
+          <input type="text" name="comment" required minlength="2" placeholder="Сусын туралы ойыңыз..." />
+        </div>
+      </div>
+      <button type="submit" class="btn btn-accent btn-sm">Пікір қалдыру</button>
+    </form>
+  {% endif %}
+
+  {% for item in reviews %}
+    <div style="padding:10px 0;border-bottom:1px solid var(--border);">
+      <strong>{{ item.user_name }}</strong> — <span>⭐ {{ item.review.rating }}/5</span>
+      <p style="margin-top:4px;">{{ item.review.comment }}</p>
+    </div>
+  {% else %}
+    <p style="color:var(--text-muted);">Әзірге пікірлер жоқ.</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 style="margin-bottom:18px;">🛠️ {{ t('nav_admin') }}</h1>
+
+<div class="grid-2" style="margin-bottom:24px;">
+  <div class="card">
+    <h2 style="margin-bottom:12px;">{{ t('add_category_title') }}</h2>
+    <form action="/admin/categories/add" method="post">
+      <div class="form-group">
+        <label>{{ t('cat_name') }}</label>
+        <input type="text" name="name_kk" required />
+      </div>
+      <div class="form-group">
+        <label>{{ t('cat_desc') }}</label>
+        <input type="text" name="description_kk" />
+      </div>
+      <button type="submit" class="btn btn-primary">{{ t('add_category_btn') }}</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-bottom:12px;">{{ t('add_drink_title') }}</h2>
+    <form action="/admin/drinks/add" method="post">
+      <div class="form-group">
+        <label>{{ t('drink_name') }}</label>
+        <input type="text" name="name_kk" required />
+      </div>
+      <div class="form-group">
+        <label>{{ t('drink_desc') }}</label>
+        <input type="text" name="description_kk" required />
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>{{ t('drink_volume') }}</label>
+          <input type="number" name="volume_ml" value="250" required />
+        </div>
+        <div class="form-group">
+          <label>{{ t('drink_factor') }}</label>
+          <input type="number" step="0.05" name="hydration_factor" value="1.0" required />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>{{ t('drink_calories') }}</label>
+          <input type="number" name="calories_kcal" value="0" />
+        </div>
+        <div class="form-group">
+          <label>{{ t('drink_price') }}</label>
+          <input type="number" name="price_kzt" value="200" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>{{ t('drink_icon') }}</label>
+          <input type="text" name="image_icon" value="💧" />
+        </div>
+        <div class="form-group">
+          <label>{{ t('drink_category') }}</label>
+          <select name="category_id">
+            {% for c in categories %}
+              <option value="{{ c.id }}">{{ c.name_ru if lang == 'ru' and c.name_ru else c.name_kk }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-accent">{{ t('add_drink_btn') }}</button>
+    </form>
+  </div>
+</div>
+
+<div class="card" style="overflow-x:auto;">
+  <h2>{{ t('all_drinks_title') }} ({{ drinks|length }})</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>{{ t('col_id') }}</th>
+        <th>{{ t('col_name') }}</th>
+        <th>{{ t('col_volume') }}</th>
+        <th>{{ t('col_factor') }}</th>
+        <th>{{ t('col_action') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in drinks %}
+        <tr>
+          <td>{{ d.id }}</td>
+          <td>{{ d.image_icon }} {{ d.name_ru if lang == 'ru' and d.name_ru else d.name_kk }}</td>
+          <td>{{ d.volume_ml }} {{ t('ml_unit') }}</td>
+          <td>×{{ d.hydration_factor }}</td>
+          <td>
+            <form action="/admin/drinks/delete/{{ d.id }}" method="post">
+              <button type="submit" class="btn btn-danger btn-sm">{{ t('delete_btn') }}</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

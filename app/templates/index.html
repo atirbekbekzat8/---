@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="hero">
+  <h1>💧 {{ t('brand') }} — {{ t('tagline') }}</h1>
+  <p>{{ t('hero_desc') }}</p>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;">
+    <a href="/catalog" class="btn btn-primary">{{ t('hero_catalog_btn') }}</a>
+    <a href="/docs" target="_blank" class="btn btn-outline">Swagger API (/docs)</a>
+  </div>
+</div>
+
+<div class="grid-2" style="margin-bottom:24px;">
+  <div class="card">
+    <h2 style="margin-bottom:10px;">📊 {{ t('progress') }}</h2>
+    <p style="margin-bottom:6px;"><strong>{{ t('daily_goal') }}:</strong> {{ current_user.daily_goal_ml if current_user else 2100 }} {{ t('ml_unit') }}</p>
+    <p style="margin-bottom:10px;"><strong>{{ t('today_intake') }}:</strong> {{ today_eff_ml }} {{ t('ml_unit') }} ({{ today_raw_ml }} {{ t('ml_unit') }} {{ t('raw_short') }})</p>
+    <div class="progress-wrap">
+      <div class="progress-bar" data-progress="{{ progress_pct }}"></div>
+    </div>
+    <small style="color:var(--text-muted);">{{ progress_pct }}% {{ t('completed_pct') }}</small>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-bottom:10px;">🧮 {{ t('calc_title') }}</h2>
+    <form action="/goal-form" method="post">
+      <div class="form-group">
+        <label>{{ t('weight_label') }}</label>
+        <input type="number" step="0.5" min="25" max="250" name="weight_kg"
+               value="{{ current_user.weight_kg if current_user else 70 }}" required />
+      </div>
+      <div class="form-group">
+        <label>{{ t('activity_label') }}</label>
+        {% set act = current_user.activity_level if current_user else 'medium' %}
+        <select name="activity_level">
+          <option value="low" {% if act == 'low' %}selected{% endif %}>{{ t('act_low') }}</option>
+          <option value="medium" {% if act == 'medium' %}selected{% endif %}>{{ t('act_medium') }}</option>
+          <option value="high" {% if act == 'high' %}selected{% endif %}>{{ t('act_high') }}</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-accent">{{ t('save_goal') }}</button>
+    </form>
+  </div>
+</div>
+
+<h2 style="margin-bottom:14px;">⭐ {{ t('nav_catalog') }}</h2>
+<div class="grid-3">
+  {% for d in featured_drinks %}
+    <div class="card">
+      <div style="display:flex;gap:12px;align-items:center;">
+        <div class="drink-icon">{{ d.image_icon }}</div>
+        <div>
+          <h3><a href="/drinks/{{ d.id }}">{{ d.name_ru if lang == 'ru' and d.name_ru else d.name_kk }}</a></h3>
+          <small style="color:var(--text-muted);">{{ (d.category.name_ru if lang == 'ru' and d.category.name_ru else d.category.name_kk) if d.category else '' }}</small>
+        </div>
+      </div>
+      <p style="margin-top:10px;font-size:0.9rem;color:var(--text-muted);">
+        {{ d.description_ru if lang == 'ru' and d.description_ru else d.description_kk }}
+      </p>
+      <div class="meta-tags">
+        <span class="tag">{{ d.volume_ml }} {{ t('ml_unit') }}</span>
+        <span class="tag">×{{ d.hydration_factor }}</span>
+        <span class="tag">{{ d.calories_kcal }} {{ t('kcal_unit') }}</span>
+      </div>
+      <form action="/cart/add/{{ d.id }}" method="post">
+        <button type="submit" class="btn btn-primary btn-sm">{{ t('add_to_cart') }}</button>
+      </form>
+    </div>
+  {% endfor %}
+</div>
+
+<div class="card" style="margin-top:26px;">
+  <h2 style="margin-bottom:10px;">🆘 {{ t('help_title') }}</h2>
+  <p style="color:var(--text-muted);margin-bottom:12px;">
+    {{ t('help_desc') }}
+  </p>
+  <div style="display:flex;flex-wrap:wrap;gap:14px;">
+    <a href="tel:+77029850701" class="btn btn-outline">📞 +7 702 985 0701</a>
+    <a href="tel:+77029850702" class="btn btn-outline">📞 +7 702 985 0702</a>
+  </div>
+</div>
+<script>
+  document.querySelectorAll(".progress-bar[data-progress]").forEach((el) => {
+    const val = Math.max(0, Math.min(100, Number(el.dataset.progress) || 0));
+    el.style.width = `${val}%`;
+  });
+</script>
+{% endblock %}
